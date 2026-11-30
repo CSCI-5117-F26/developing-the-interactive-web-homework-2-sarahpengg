@@ -2,18 +2,30 @@ import { auth } from "#lib/auth.server.js";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import { building } from "$app/env";
 
-// called everytime the server receives a request
 export async function handle({ event, resolve }) {
+    console.log("Request:", event.request.method, event.url.pathname);
 
-    const session = await auth.api.getSession({
-    headers: event.request.headers,
-  });
+    try {
+        const session = await auth.api.getSession({
+            headers: event.request.headers
+        });
 
-  // Make session and user available on server
-  if (session) {
-    event.locals.session = session.session;
-    event.locals.user = session.user;
-  }
+        console.log("Session exists:", !!session);
 
-  return svelteKitHandler({ event, resolve, auth, building });
+        if (session) {
+            event.locals.session = session.session;
+            event.locals.user = session.user;
+        }
+
+        return await svelteKitHandler({
+            event,
+            resolve,
+            auth,
+            building
+        });
+
+    } catch (error) {
+        console.error("HOOK ERROR:", error);
+        throw error;
+    }
 }

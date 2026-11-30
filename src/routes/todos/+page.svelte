@@ -1,11 +1,7 @@
+<script>
+    let { data } = $props();
+</script>
 
-
-<body>
-    
-    <form action="" method="post">
-
-        <textarea name="" id=""></textarea>
-
-        <button type="submit">submit</button>
-    </form>
-</body>
+<section class="section">
+    <h1>Hello, {data.name}</h1>
+</section>
