@@ -5,13 +5,14 @@ import { ObjectId } from "mongodb";
 
 const dbtodos = await db.collection("todos");
 
-//@ts-ignore
 export const load: PageServerLoad = async ({locals}) => {
+    //@ts-ignore
     if (!locals.user) {
         redirect(303, "/");
     }
 
     const userTodos = await db.collection("todos").findOne({
+        //@ts-ignore
         userId: locals.user.id
     });
 
@@ -24,11 +25,10 @@ export const load: PageServerLoad = async ({locals}) => {
             }
         }
     }
-    activeTodos.sort((a, b) => {
-        return b.createdAt.getTime() - a.createdAt.getTime();
-    });
-
+    activeTodos = activeTodos.toReversed();
     return {
+        //@ts-ignore
+
         name: locals.user.name,
         todos: EJSON.serialize(activeTodos)
     };
@@ -36,17 +36,21 @@ export const load: PageServerLoad = async ({locals}) => {
 export const actions = {
     //@ts-ignore
     add: async ({request, locals}) => {
+        //@ts-ignore
+
         if (!locals.user) {
         redirect(303, "/"); }
         const data = await request.formData();
         const todotxt = data.get("todotxt");
         const addTodo = {
             id: new ObjectId(),
+            //@ts-ignore
             todo: todotxt.trim(),
             done: false,
             time: new Date()
         }
          await dbtodos.updateOne(
+            //@ts-ignore
             { userId: locals.user.id },
             {
                     //@ts-ignore
@@ -57,26 +61,5 @@ export const actions = {
             { upsert: true }
         );
 
-    },
-    //@ts-ignore
-    complete: async ({request, locals}) => {
-        if (!locals.user) {
-        redirect(303, "/");
-    }
-    const data = await request.formData();
-    const id = data.get("id");
-    await dbtodos.updateOne(
-            {
-                userId: locals.user.id,
-                "todos.id": new ObjectId(id)
-            },
-            {
-                $set: {
-                    "todos.$.done": true
-                }
-            }
-        );
-
-        
     }
 };
