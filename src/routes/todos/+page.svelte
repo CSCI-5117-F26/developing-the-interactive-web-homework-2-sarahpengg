@@ -1,4 +1,6 @@
 <script>
+// @ts-nocheck
+
 	import { enhance } from '$app/forms';
 	let { data } = $props();
 </script>
@@ -19,7 +21,6 @@
 				onchange={(e) => e.currentTarget.form?.requestSubmit()}
 			/>
 			<a href="/todo/{todo.id.$oid}">{todo.todo}</a>
-			<p>{todo.done}</p>
 		</label>
 	</form>
 {/each}

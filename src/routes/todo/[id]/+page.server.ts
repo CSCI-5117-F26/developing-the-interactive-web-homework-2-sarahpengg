@@ -47,7 +47,6 @@ export const actions = {
 		const data = await request.formData();
 		const todotxt = data.get('todotxt');
 
-
 		const result = await dbtodos.updateOne(
 			{
 				userId: locals.user.id,
