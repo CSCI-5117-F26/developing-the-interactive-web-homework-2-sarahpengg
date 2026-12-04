@@ -1,65 +1,89 @@
-import type { PageServerLoad } from "./$types";
-import { redirect } from "@sveltejs/kit";
-import { db, EJSON } from "#lib/mongo.js";
-import { ObjectId } from "mongodb";
+import type { PageServerLoad } from './$types';
+import { redirect } from '@sveltejs/kit';
+import { db, EJSON } from '#lib/mongo.js';
+import { ObjectId } from 'mongodb';
 
-const dbtodos = await db.collection("todos");
+const dbtodos = await db.collection('todos');
 
-export const load: PageServerLoad = async ({locals}) => {
-    //@ts-ignore
-    if (!locals.user) {
-        redirect(303, "/");
-    }
+export const load: PageServerLoad = async ({ locals }) => {
+	//@ts-ignore
+	if (!locals.user) {
+		redirect(303, '/');
+	}
 
-    const userTodos = await db.collection("todos").findOne({
-        //@ts-ignore
-        userId: locals.user.id
-    });
+	const userTodos = await db.collection('todos').findOne({
+		//@ts-ignore
+		userId: locals.user.id
+	});
 
-    let activeTodos = [];
+	let activeTodos = [];
 
-    if (userTodos) {
-        for (const todo of userTodos.todos) {
-            if (todo.done === false) {
-                activeTodos.push(todo);
-            }
-        }
-    }
-    activeTodos = activeTodos.toReversed();
-    return {
-        //@ts-ignore
+	if (userTodos) {
+		for (const todo of userTodos.todos) {
+			if (todo.done === false) {
+				activeTodos.push(todo);
+			}
+		}
+	}
+	activeTodos = activeTodos.toReversed();
+	// console.log(activeTodos);
+	return {
+		//@ts-ignore
 
-        name: locals.user.name,
-        todos: EJSON.serialize(activeTodos)
-    };
+		name: locals.user.name,
+		todos: EJSON.serialize(activeTodos)
+	};
 };
 export const actions = {
-    //@ts-ignore
-    add: async ({request, locals}) => {
-        //@ts-ignore
+	//@ts-ignore
+	add: async ({ request, locals }) => {
+		//@ts-ignore
 
-        if (!locals.user) {
-        redirect(303, "/"); }
-        const data = await request.formData();
-        const todotxt = data.get("todotxt");
-        const addTodo = {
-            id: new ObjectId(),
-            //@ts-ignore
-            todo: todotxt.trim(),
-            done: false,
-            time: new Date()
-        }
-         await dbtodos.updateOne(
-            //@ts-ignore
-            { userId: locals.user.id },
-            {
-                    //@ts-ignore
-                $push: {
-                    todos: addTodo
-                }
-            },
-            { upsert: true }
-        );
+		if (!locals.user) {
+			redirect(303, '/');
+		}
+		const data = await request.formData();
+		const todotxt = data.get('todotxt');
+		const addTodo = {
+			id: new ObjectId(),
+			//@ts-ignore
+			todo: todotxt.trim(),
+			done: false,
+			time: new Date()
+		};
+		await dbtodos.updateOne(
+			//@ts-ignore
+			{ userId: locals.user.id },
+			{
+				//@ts-ignore
+				$push: {
+					todos: addTodo
+				}
+			},
+			{ upsert: true }
+		);
+	},
+	//@ts-ignore
+	complete: async ({ request, locals }) => {
+		//@ts-ignore
+		if (!locals.user) {
+			redirect(303, '/');
+		}
+		const data = await request.formData();
+		const id = data.get('id');
 
-    }
+		console.log(data);
+		await dbtodos.updateOne(
+			{
+				//@ts-ignore
+				userId: locals.user.id,
+				'todos.id': new ObjectId(id)
+			},
+			{
+				$set: {
+					'todos.$.done': true
+				}
+			}
+		);
+	}
 };

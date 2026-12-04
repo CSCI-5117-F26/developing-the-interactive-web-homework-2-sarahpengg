@@ -1,15 +1,16 @@
-<script lang="ts">
-	let { children } = $props();
+<script>
 	import { authClient } from '#lib/auth.client.ts';
+
+	let { children } = $props();
+
 	const session = authClient.useSession();
 </script>
 
-{#if $session.data}
+{#if $session.data?.user}
 	<nav class="navbar-menu is-active has-background-light">
-		<a class="navbar-item" href="/todos">todo list</a>
-		<a class="navbar-item" href="/done">done</a>
+		<a class="navbar-item" href="/todos">Todo List</a>
+		<a class="navbar-item" href="/done">Done</a>
 	</nav>
 {/if}
-{@render children()}
 
-<style></style>
+{@render children()}

@@ -1,22 +1,25 @@
 <script>
-	// @ts-nocheck
-
 	import { enhance } from '$app/forms';
-	let { data } = $props();
+
+	let { data, form } = $props();
 </script>
 
-<h1>Tasks</h1>
-{#each data.todos as todo (todo.id)}
-	<form method="post" action="?/complete" use:enhance>
-		<input type="hidden" name="id" value={todo.id.$oid} />
-		<label class:done={todo.done}>
-			<input
-				type="checkbox"
-				name="done"
-				checked={todo.done}
-				onchange={(e) => e.currentTarget.form?.requestSubmit()}
-			/>
-			<a href="/todo/{todo.id.$oid}">{todo.todo}</a>
-		</label>
+<h1>Task</h1>
+
+<form method="POST" action="?/edit" use:enhance>
+	<textarea name="todotxt" rows="8" required>{data.todo.todo}</textarea>
+
+	<button type="submit">update task</button>
+</form>
+
+{#if form?.success}
+	<p>changes saved!</p>
+{/if}
+
+{#if data.todo.done}
+	<p>Completed</p>
+{:else}
+	<form method="POST" action="?/complete" use:enhance>
+		<button type="submit">Mark as done</button>
 	</form>
-{/each}
+{/if}

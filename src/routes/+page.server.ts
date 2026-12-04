@@ -1,11 +1,11 @@
-import type { PageServerLoad } from "./$types";
-import { db, EJSON } from "#lib/mongo.js";
-
+import type { PageServerLoad } from './$types';
+import { db, EJSON } from '#lib/mongo.js';
 
 export const load: PageServerLoad = async () => {
-    const list = await db.collection("todos").find({}).toArray();
+	const list = await db.collection('todos').find({}).toArray();
+	
 
-    return {
-        hmwk: EJSON.serialize(list)
-    };
+	return {
+		hmwk: EJSON.serialize(list)
+	};
 };

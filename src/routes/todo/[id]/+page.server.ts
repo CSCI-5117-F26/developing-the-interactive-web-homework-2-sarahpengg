@@ -1,62 +1,92 @@
-import type { PageServerLoad } from "./$types";
-import { redirect } from "@sveltejs/kit";
-import { db, EJSON } from "#lib/mongo.js";
-import { ObjectId } from "mongodb";
+import type { PageServerLoad, Actions } from './$types';
+import { redirect, error, fail } from '@sveltejs/kit';
+import { db, EJSON } from '#lib/mongo.js';
+import { ObjectId } from 'mongodb';
 
-const dbtodos = await db.collection("todos");
+const dbtodos = db.collection('todos');
 
-export const load: PageServerLoad = async ({locals}) => {
-    //@ts-ignore
-    if (!locals.user) {
-        redirect(303, "/");
-    }
+export const load: PageServerLoad = async ({ params, locals }) => {
+	if (!locals.user) {
+		redirect(303, '/404');
+	}
 
-    const userTodos = await db.collection("todos").findOne({
-        //@ts-ignore
-        userId: locals.user.id
-    });
+	const doc = await dbtodos.findOne(
+		{
+			userId: locals.user.id,
+			'todos.id': new ObjectId(params.id)
+		},
+		{
+			projection: {
+				'todos.$': 1,
+				_id: 0
+			}
+		}
+	);
 
-    let activeTodos = [];
+	if (!doc) {
+		error(404, 'Todo not found');
+	}
 
-    if (userTodos) {
-        for (const todo of userTodos.todos) {
-            if (todo.done === false) {
-                activeTodos.push(todo);
-            }
-        }
-    }
-    activeTodos = activeTodos.toReversed();
-    return {
-        //@ts-ignore
+	const item = doc.todos[0];
 
-        name: locals.user.name,
-        todos: EJSON.serialize(activeTodos)
-    };
+	return {
+		todo: EJSON.serialize(item)
+	};
 };
+
 export const actions = {
-  
-    complete: async ({request, locals}) => {
-        //@ts-ignore
-        if (!locals.user) {
-        redirect(303, "/");
-    }
-    const data = await request.formData();
-    const id = data.get("id");
+	edit: async ({ request, params, locals }) => {
+		if (!locals.user) {
+			redirect(303, '/404');
+		}
 
-    console.log(data)
-    await dbtodos.updateOne(
-            {
-                //@ts-ignore
-                userId: locals.user.id,
-                "todos.id": new ObjectId(id)
-            },
-            {
-                $set: {
-                    "todos.$.done": true
-                }
-            }
-        );
+		if (!ObjectId.isValid(params.id)) {
+			error(404, 'Todo not found');
+		}
 
-        
-    }
+		const data = await request.formData();
+		const todotxt = data.get('todotxt');
+
+
+		const result = await dbtodos.updateOne(
+			{
+				userId: locals.user.id,
+				'todos.id': new ObjectId(params.id)
+			},
+			{
+				$set: {
+					'todos.$.todo': todotxt.trim()
+				}
+			}
+		);
+
+		if (result.matchedCount === 0) {
+			error(404, 'Todo not found');
+		}
+
+		return { success: true };
+	},
+
+	complete: async ({ request, locals }) => {
+		//@ts-ignore
+		if (!locals.user) {
+			redirect(303, '/404');
+		}
+		const data = await request.formData();
+		const id = data.get('id');
+
+		console.log(data);
+		await dbtodos.updateOne(
+			{
+				//@ts-ignore
+				userId: locals.user.id,
+				'todos.id': new ObjectId(id)
+			},
+			{
+				$set: {
+					'todos.$.done': true
+				}
+			}
+		);
+	}
 };
