@@ -69,7 +69,7 @@ export const actions = {
 	complete: async ({ request, locals }) => {
 		//@ts-ignore
 		if (!locals.user) {
-			redirect(303, '/404');
+			redirect(303, '/');
 		}
 		const data = await request.formData();
 		const id = data.get('id');

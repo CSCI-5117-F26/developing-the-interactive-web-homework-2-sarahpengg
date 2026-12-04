@@ -4,22 +4,37 @@
 	let { data, form } = $props();
 </script>
 
-<h1>Task</h1>
+<section class="section">
+	<div class="container">
+		<h1 class="title">Task</h1>
 
-<form method="POST" action="?/edit" use:enhance>
-	<textarea name="todotxt" rows="8" required>{data.todo.todo}</textarea>
+		<div class="box">
+			<form method="POST" action="?/edit" use:enhance>
+				<div class="field">
+					<label class="label" for="todotxt">Task Description</label>
 
-	<button type="submit">update task</button>
-</form>
+					<textarea class="textarea" id="todotxt" name="todotxt" rows="8" required
+						>{data.todo.todo}</textarea
+					>
+				</div>
 
-{#if form?.success}
-	<p>changes saved!</p>
-{/if}
+				<button class="button is-primary" type="submit"> Update Task </button>
+			</form>
 
-{#if data.todo.done}
-	<p>Completed</p>
-{:else}
-	<form method="POST" action="?/complete" use:enhance>
-		<button type="submit">Mark as done</button>
-	</form>
-{/if}
+			{#if form?.success}
+				<p class="has-text-success mt-3">Changes saved!</p>
+			{/if}
+
+			<hr />
+
+			{#if data.todo.done}
+				<span class="tag is-success is-medium"> Completed </span>
+			{:else}
+				<form method="POST" action="?/complete" use:enhance>
+					<input type="hidden" name="id" value={data.todo.id.$oid} />
+					<button class="button is-success is-outlined" type="submit"> Mark as done </button>
+				</form>
+			{/if}
+		</div>
+	</div>
+</section>
