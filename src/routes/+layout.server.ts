@@ -3,9 +3,9 @@ import { db, EJSON } from '#lib/mongo.js';
 import { redirect } from '@sveltejs/kit';
 export const load: PageServerLoad = async ({ locals }) => {
 	//@ts-ignore
-	if (!locals.user) {
-		redirect(303, '/');
-	}
+	// if (!locals.user) {
+	// 	redirect(303, '/');
+	// }
 
 	const userTodos = await db.collection('todos').findOne({
 		//@ts-ignore
