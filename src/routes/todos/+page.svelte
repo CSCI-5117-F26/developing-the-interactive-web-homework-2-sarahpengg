@@ -35,8 +35,12 @@
 							onchange={(e) => e.currentTarget.form?.requestSubmit()}
 						/>
 
-						<a class="ml-3 todo-preview" href="/todo/{todo.id.$oid}">
-							{todo.todo}
+						<a class="ml-3" href="/todo/{todo.id.$oid}">
+							{#if todo.todo.length > 50}
+								{todo.todo.slice(0, 50)}...
+							{:else}
+								{todo.todo}
+							{/if}
 						</a>
 					</label>
 				</div>

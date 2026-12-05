@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
@@ -8,4 +8,4 @@
 			goto('/404');
 		}
 	});
-</script>
+</script> -->
