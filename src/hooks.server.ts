@@ -1,6 +1,7 @@
 import { auth } from '#lib/auth.server.js';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { building } from '$app/env';
+import { db } from '#lib/mongo.js';
 
 // called everytime the server receives a request
 //@ts-ignore
