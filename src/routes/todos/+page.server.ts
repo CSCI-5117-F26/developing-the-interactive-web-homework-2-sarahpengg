@@ -9,7 +9,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) {
 		redirect(303, '/');
 	}
-
+	try {
+		await db.command({ ping: 1 });
+		console.log('MongoDB connected successfully');
+	} catch (err) {
+		console.error('MongoDB connection failed:', err);
+		throw err;
+	}
 	const userTodos = await db.collection('todos').findOne({
 		//@ts-ignore
 		userId: locals.user.id
