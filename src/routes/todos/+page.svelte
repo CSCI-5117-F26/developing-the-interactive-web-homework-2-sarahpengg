@@ -50,7 +50,6 @@
 					</div>
 				</form>
 
-				<hr />
 
 				{#each data.todos as todo (todo.id.$oid)}
 					<form method="POST" action="?/complete" use:enhance>

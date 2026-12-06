@@ -5,7 +5,6 @@ import { ObjectId } from 'mongodb';
 const dbtodos = await db.collection('todos');
 export const load: PageServerLoad = async ({ locals }) => {
 	//@ts-ignore
-	console.log('User exists:', !!locals.user);
 
 	if (!locals.user) {
 		redirect(303, '/');
