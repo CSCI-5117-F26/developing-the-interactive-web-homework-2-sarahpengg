@@ -26,6 +26,22 @@ export async function handle({ event, resolve }) {
 		event.locals.user = session.user;
 	}
 	console.log('HOOK: Calling SvelteKit handler');
+	console.log('Auth request:', {
+		path: event.url.pathname,
+		method: event.request.method,
+		building: building,
+		baseURL: auth.options.baseURL,
+		basePath: auth.options.basePath
+	});
+
+	const response = await svelteKitHandler({
+		event,
+		resolve,
+		auth,
+		building
+	});
+
+	console.log('Response status:', response.status);
 
 	return svelteKitHandler({ event, resolve, auth, building });
 }
