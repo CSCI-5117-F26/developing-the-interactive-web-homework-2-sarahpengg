@@ -1,4 +1,6 @@
 <script>
+// @ts-nocheck
+
 	import { enhance } from '$app/forms';
 
 	let { data, form } = $props();
@@ -25,7 +27,6 @@
 				<div class="box mb-3">
 					<label class="checkbox is-flex is-align-items-center">
 						<input type="hidden" name="id" value={todo.id.$oid} />
-
 						<input
 							type="checkbox"
 							name="done"

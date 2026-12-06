@@ -42,7 +42,6 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	return {
 		//@ts-ignore
 
-		name: locals.user.name,
 		todos: EJSON.serialize(activeTodos),
 		categories: categories,
 		category: category

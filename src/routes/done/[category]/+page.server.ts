@@ -32,7 +32,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		}
 
 		for (const todo of userTodos.todos) {
-			if (todo.done === false && todo.category === category) {
+			if (todo.done === true && todo.category === category) {
 				activeTodos.push(todo);
 			}
 		}
@@ -42,71 +42,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	return {
 		//@ts-ignore
 
-		name: locals.user.name,
 		todos: EJSON.serialize(activeTodos),
-		categories: categories,
 		category: category
 	};
-};
-
-export const actions = {
-	//@ts-ignore
-	add: async ({ request, locals, params }) => {
-		//@ts-ignore
-
-		if (!locals.user) {
-			redirect(303, '/');
-		}
-		const data = await request.formData();
-		const todotxt = data.get('todotxt');
-		const category = params.category;
-		console.log('this' + category);
-		const addTodo = {
-			id: new ObjectId(),
-			//@ts-ignore
-			todo: todotxt.trim(),
-			done: false,
-			category: category,
-			time: new Date()
-		};
-		await dbtodos.updateOne(
-			//@ts-ignore
-			{ userId: locals.user.id },
-			{
-				//@ts-ignore
-				$push: {
-					todos: addTodo
-				}
-			},
-			{ upsert: true }
-		);
-	},
-	//@ts-ignore
-	complete: async ({ request, locals }) => {
-		//@ts-ignore
-		if (!locals.user) {
-			redirect(303, '/');
-		}
-		const data = await request.formData();
-		const id = data.get('id');
-
-		console.log(data);
-		await dbtodos.updateOne(
-			{
-				//@ts-ignore
-				userId: locals.user.id,
-				todos: {
-					$elemMatch: {
-						id: new ObjectId(id),
-						category: params.category
-					}
-				}
-			},
-			{
-				$set: {
-					'todos.$.done': true
-				}
-			}
-		);
-	}
 };
