@@ -81,7 +81,7 @@ export const actions = {
 		);
 	},
 	//@ts-ignore
-	complete: async ({ request, locals }) => {
+	complete: async ({ request, locals, params }) => {
 		//@ts-ignore
 		if (!locals.user) {
 			redirect(303, '/');

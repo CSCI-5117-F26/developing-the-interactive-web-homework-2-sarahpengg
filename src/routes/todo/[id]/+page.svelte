@@ -2,6 +2,14 @@
 	import { enhance } from '$app/forms';
 
 	let { data, form } = $props();
+
+	let todotxt = $state('');
+	let selectedCategory = $state('');
+
+	$effect(() => {
+		todotxt = data.todo.todo;
+		selectedCategory = data.todo.category || '';
+	});
 </script>
 
 <section class="section">
@@ -11,10 +19,32 @@
 		<div class="box">
 			<form method="POST" action="?/edit" use:enhance>
 				<div class="field">
+					<label class="label" for="category">Category</label>
+
+					<div class="select is-fullwidth">
+						<select name="category" id="category">
+							<option value="" selected={!data.categories.includes(data.todo.category)}>
+								No Category
+							</option>
+
+							{#each data.categories as category}
+								<option value={category} selected={data.todo.category === category}>
+									{category}
+								</option>
+							{/each}
+						</select>
+					</div>
+				</div>
+				<div class="field">
 					<label class="label" for="todotxt">Task Description</label>
 
-					<textarea class="textarea" id="todotxt" name="todotxt" rows="8" required
-						>{data.todo.todo}</textarea
+					<textarea
+						class="textarea"
+						id="todotxt"
+						name="todotxt"
+						rows="8"
+						required
+						bind:value={todotxt}>{data.todo.todo}</textarea
 					>
 				</div>
 

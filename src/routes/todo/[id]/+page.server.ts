@@ -9,6 +9,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!locals.user) {
 		redirect(303, '/404');
 	}
+	if (!ObjectId.isValid(params.id)) {
+		redirect(404, '/404');
+	}
 
 	const doc = await dbtodos.findOne(
 		{
@@ -18,7 +21,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		{
 			projection: {
 				'todos.$': 1,
-				_id: 0
+				_id: 0,
+				categories: 1
 			}
 		}
 	);
@@ -30,7 +34,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const item = doc.todos[0];
 
 	return {
-		todo: EJSON.serialize(item)
+		todo: EJSON.serialize(item),
+		categories: doc.categories || []
 	};
 };
 
@@ -46,18 +51,27 @@ export const actions = {
 
 		const data = await request.formData();
 		const todotxt = data.get('todotxt');
+		const category = data.get('category');
+		if (typeof category !== 'string') {
+			redirect(303, '/404');
+		}
 
-		const result = await dbtodos.updateOne(
-			{
-				userId: locals.user.id,
-				'todos.id': new ObjectId(params.id)
-			},
-			{
-				$set: {
-					'todos.$.todo': todotxt.trim()
-				}
+		let selectedCategory = null;
+		const filter = {
+			userId: locals.user.id,
+			'todos.id': new ObjectId(params.id)
+		};
+
+		if (category !== '') {
+			selectedCategory = category;
+			filter.categories = category;
+		}
+		const result = await dbtodos.updateOne(filter, {
+			$set: {
+				'todos.$.todo': todotxt.trim(),
+				'todos.$.category': selectedCategory
 			}
-		);
+		});
 
 		if (result.matchedCount === 0) {
 			error(404, 'Todo not found');
