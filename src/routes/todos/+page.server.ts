@@ -17,8 +17,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 	});
 
 	let activeTodos = [];
+	let categories = [];
 
 	if (userTodos) {
+		if (userTodos.categories) {
+			categories = userTodos.categories;
+		}
+
 		for (const todo of userTodos.todos) {
 			if (todo.done === false) {
 				activeTodos.push(todo);
@@ -31,7 +36,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		//@ts-ignore
 
 		name: locals.user.name,
-		todos: EJSON.serialize(activeTodos)
+		todos: EJSON.serialize(activeTodos),
+		categories: categories
 	};
 };
 export const actions = {
@@ -49,6 +55,7 @@ export const actions = {
 			//@ts-ignore
 			todo: todotxt.trim(),
 			done: false,
+			category: null,
 			time: new Date()
 		};
 		await dbtodos.updateOne(
@@ -83,6 +90,58 @@ export const actions = {
 				$set: {
 					'todos.$.done': true
 				}
+			}
+		);
+	},
+	createCategory: async ({ request, locals }) => {
+		if (!locals.user) {
+			redirect(303, '/');
+		}
+		const data = await request.formData();
+		const category = data.get('category');
+		const name = category.trim();
+		if (typeof category !== 'string') {
+			redirect(404, '/404');
+		}
+
+		console.log(data);
+		await dbtodos.updateOne(
+			{
+				//@ts-ignore
+				userId: locals.user.id
+			},
+			{
+				$addToSet: {
+					categories: name
+				}
+			}
+		);
+	},
+	deleteCategory: async ({ request, locals }) => {
+		if (!locals.user) {
+			redirect(303, '/');
+		}
+		const data = await request.formData();
+		const category = data.get('category');
+		if (typeof category !== 'string') {
+			redirect(404, '/404');
+		}
+
+		console.log(data);
+		await dbtodos.updateOne(
+			{
+				userId: locals.user.id
+			},
+			{
+				$pull: {
+					categories: category
+				},
+				$set: {
+					'todos.$[task].category': null
+				}
+			},
+			{
+				arrayFilters: [{ 'task.category': category }]
 			}
 		);
 	}
