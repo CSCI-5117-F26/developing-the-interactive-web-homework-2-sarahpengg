@@ -1,11 +1,17 @@
 <script>
-	import { authClient } from '#lib/auth.client.ts';
+	import { authClient } from '#lib/auth.client';
 
 	async function signIn() {
-		await authClient.signIn.social({
-			provider: 'vercel',
-			callbackURL: '/todos'
-		});
+		console.log('Starting Vercel sign-in');
+		try {
+			const result = await authClient.signIn.social({
+				provider: 'vercel',
+				callbackURL: '/todos'
+			});
+			console.log('Sign-in result:', result);
+		} catch (err) {
+			console.error('Sign-in failed:', err);
+		}
 	}
 </script>
 
