@@ -43,5 +43,5 @@ export async function handle({ event, resolve }) {
 
 	console.log('Response status:', response.status);
 
-	return svelteKitHandler({ event, resolve, auth, building });
+	return response;
 }

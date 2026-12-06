@@ -11,17 +11,11 @@ import {
 } from '$app/env/private';
 console.log('Initializing Better Auth');
 
-console.log('Auth configuration:', {
-	baseURL: BETTER_AUTH_URL,
-	hasClientId: !!VERCEL_CLIENT_ID,
-	hasClientSecret: !!VERCEL_CLIENT_SECRET,
-	hasAuthSecret: !!BETTER_AUTH_SECRET,
-	database: db.databaseName
-});
-
 export const auth = betterAuth({
 	secret: BETTER_AUTH_SECRET,
 	baseURL: BETTER_AUTH_URL,
+	basePath: '/api/auth',
+
 	database: mongodbAdapter(db, {
 		client: mongo_client
 	}),
